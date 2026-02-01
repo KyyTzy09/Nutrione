@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DoctorChatService from "@/services/DoctorChatService";
 import { CreateDoctorChatroomRequest } from "@/common/dto/doctorChatDto";
+import { DoctorChatRoom } from "@/common/types/doctor.type";
 
 /**
  * Hook to fetch all available doctors
@@ -58,3 +59,11 @@ export const useCreateDoctorChatroom = () => {
     },
   });
 };
+
+export const useDoctorChatById = (chatId?: string) => {
+  return useQuery({
+    queryKey: ["doctor-chat", chatId],
+    enabled: !!chatId,
+    queryFn: async () => await DoctorChatService.GetOrCreateByID(chatId || ""),
+  })
+}

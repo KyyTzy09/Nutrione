@@ -13,7 +13,7 @@ export function UserMealHistory() {
     <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
       <h2 className="text-lg font-semibold">Riwayat Makanan</h2>
 
-      {data?.data.map((meal) => (
+      {data?.data?.map((meal) => (
         <div
           key={meal.id}
           className="flex justify-between border-b pb-3 last:border-none"

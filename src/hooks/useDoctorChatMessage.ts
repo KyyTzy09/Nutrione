@@ -23,18 +23,19 @@ export const useCreateDoctorMessage = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: ["craete-chat"],
     mutationFn: async (data: CreateDoctorChatMessageRequest) => {
       const response = await DoctorChatMessageService.CreateNewMessage(data);
       return response.data;
     },
     onSuccess: (_, variables) => {
       // Invalidate messages for the specific room
-      queryClient.invalidateQueries({ 
-        queryKey: ["doctor-messages", variables.room_id] 
+      queryClient.invalidateQueries({
+        queryKey: ["doctor-messages", variables.room_id]
       });
       // Also invalidate the chat rooms list to update last message
-      queryClient.invalidateQueries({ 
-        queryKey: ["user-doctor-chatrooms"] 
+      queryClient.invalidateQueries({
+        queryKey: ["user-doctor-chatrooms"]
       });
     },
   });

@@ -3,7 +3,7 @@ import { Star, Calendar, Clock, FileText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface Doctor {
-  id: number;
+  id: string;
   name: string;
   rating: number;
   reviews: number;
@@ -15,14 +15,14 @@ export interface Doctor {
 
 type DoctorCardProps = {
   doctor: Doctor;
-  onChat: (doctor: Doctor) => void;
+  onChat: (value: string) => void;
 };
 
 export const DoctorCard = ({ doctor, onChat }: DoctorCardProps) => {
   return (
     <div className="bg-white rounded-xl border border-gray-100 hover:shadow-md transition">
       <div className="bg-gray-100 p-6 relative">
-        <div className="w-24 h-24 bg-blue-200 rounded-full mx-auto" />
+        <img src={"/default-avatar.png"} alt="Dokter" className="w-24 h-24 bg-blue-200 rounded-full mx-auto" />
         <span className="absolute top-3 left-3 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
       </div>
 
@@ -45,7 +45,7 @@ export const DoctorCard = ({ doctor, onChat }: DoctorCardProps) => {
         </div>
 
         <button
-          onClick={() => onChat(doctor)}
+          onClick={() => onChat(doctor.id)}
           className="w-full bg-yellow-400 hover:bg-yellow-500 py-2 rounded-lg font-semibold"
         >
           Chat

@@ -1,3 +1,5 @@
+import { UserModel } from "../model/user";
+
 export interface DoctorDto {
   ID: string;
   CreatedAt: string;
@@ -17,13 +19,11 @@ export interface DoctorDto {
 export interface DoctorChatRoomDto {
   ID: string;
   CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt: string | null;
   user_id: string;
+  user: UserModel
   doctor_id: string;
-  doctor?: DoctorDto;
-  last_message?: string;
-  last_message_at?: string;
+  doctor?: UserModel;
+  messages: DoctorChatMessageDto[]
 }
 
 export interface DoctorChatMessageDto {
