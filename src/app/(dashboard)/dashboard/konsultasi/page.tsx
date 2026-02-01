@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DoctorCard } from "@/components/konsultant/DoctorCard";
 import { ChatSidebar } from "@/components/konsultant/ChatSidebar";
 import { useSidebarLayout } from "@/components/ui/LayoutClient";
 import { useGetAllDoctors, useGetAllUserDoctorChatRooms, useGetOrCreateDoctorChatRoom } from "@/hooks/useDoctorChat";
 import { DoctorDto, DoctorChatRoomDto } from "@/common/dto/doctorChatDto";
+import { useSocket } from "@/common/lib/socketIo";
 
 interface Doctor {
   id: number;
@@ -23,6 +24,7 @@ export default function KonsultanPage() {
   const router = useRouter();
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
+  const socket = useSocket();
 
   const { sidebarCollapsed } = useSidebarLayout();
   const containerWidth = useMemo(
@@ -60,7 +62,7 @@ export default function KonsultanPage() {
     // Store doctor info and navigate to chat
     localStorage.setItem('selectedDoctorId', doctor.id.toString());
     localStorage.setItem('selectedDoctor', JSON.stringify(doctor));
-    
+
     router.push('/dashboard/konsultasi/chat');
   };
 
@@ -76,14 +78,19 @@ export default function KonsultanPage() {
     router.push('/dashboard/konsultasi/chat');
   };
 
+  useEffect(() => {
+    if (!socket) return;
+    // Socket event listeners can be added here
+  }, [socket])
+
   if (loadingDoctors || loadingChatRooms) {
     return (
       <div className={`${containerWidth} mx-auto px-4 py-6 md:py-8`}>
         <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
+          <button className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-500 mx-auto mb-4"></div>
             <p className="text-gray-600">Memuat data dokter...</p>
-          </div>
+          </button>
         </div>
       </div>
     );
@@ -121,9 +128,9 @@ export default function KonsultanPage() {
 
         {/* DESKTOP CHAT SIDEBAR */}
         <div className="hidden md:block w-80 shrink-0">
-          <ChatSidebar 
-            messages={messages} 
-            activeDoctor={selectedDoctor} 
+          <ChatSidebar
+            messages={messages}
+            activeDoctor={selectedDoctor}
             onChatClick={handleChatFromSidebar}
           />
         </div>
@@ -143,9 +150,9 @@ export default function KonsultanPage() {
               </button>
             </div>
 
-            <ChatSidebar 
-              messages={messages} 
-              activeDoctor={selectedDoctor} 
+            <ChatSidebar
+              messages={messages}
+              activeDoctor={selectedDoctor}
               onChatClick={handleChatFromSidebar}
             />
           </div>
