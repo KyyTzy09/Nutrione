@@ -1,6 +1,7 @@
 import { DoctorChatRoomDto } from "@/common/dto/doctorChatDto";
 import React from "react";
 
+
 export const ChatSidebar: React.FC<{
   messages: DoctorChatRoomDto[];
   activeDoctor: string;

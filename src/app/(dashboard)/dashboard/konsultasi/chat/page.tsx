@@ -15,7 +15,7 @@ export default function KonsultanPage() {
   const { data, isLoading } = useDoctorChatById(chatId)
   const { data: messages, isLoading: loadMessage } = useGetMessagesByRoomID(chatId || "");
 
-  const { mutate: createMessage } = useCreateDoctorMessage()
+  const { mutate: createMessage, isPending } = useCreateDoctorMessage()
 
   const [message, setMessage] = useState("")
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -106,7 +106,7 @@ export default function KonsultanPage() {
           />
           <button
             onClick={handleSend}
-            disabled={createMessage.isPending}
+            disabled={isPending}
             className="bg-yellow-400 px-4 rounded-xl"
           >
             <Send />

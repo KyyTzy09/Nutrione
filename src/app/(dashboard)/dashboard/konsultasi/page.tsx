@@ -19,7 +19,7 @@ export default function KonsultanPage() {
     [sidebarCollapsed]
   )
 
-  const { data: doctorsData, isLoading: loadingDoctors } = useGetAllDoctors()
+  const { data: doctorsData, isLoading: loadingDoctors } = useGetAllUserDoctorChatRooms()
   const { data: chatRoomsData, isLoading: loadingChatRooms } =
     useGetAllUserDoctorChatRooms()
   const handleChatDoctor = async (doctorId: string) => {

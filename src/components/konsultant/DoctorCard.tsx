@@ -45,7 +45,7 @@ export const DoctorCard = ({ doctor, onChat }: DoctorCardProps) => {
         </div>
 
         <button
-          onClick={() => onChat(doctor.id)}
+          onClick={() => onChat(doctor?.id)}
           className="w-full bg-yellow-400 hover:bg-yellow-500 py-2 rounded-lg font-semibold"
         >
           Chat
