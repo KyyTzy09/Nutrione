@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { useSidebarLayout } from "@/components/ui/LayoutClient";
-import { PantauKeluargaCard } from "@/components/dashboard/PantauKeluarga";
+import { PantauKeluarga } from "@/components/dashboard/PantauKeluarga";
 import ActionCard from "@/components/dashboard/ActionCard";
 import { userStore } from "@/common/lib/store";
 import { useStore } from "@tanstack/react-store";
@@ -128,7 +128,7 @@ export default function DashboardPage() {
 
           {/* RIGHT */}
           <div className="space-y-4">
-            <PantauKeluargaCard />
+            <PantauKeluarga />
           </div>
         </div>
       </div>

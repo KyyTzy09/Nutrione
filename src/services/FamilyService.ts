@@ -19,7 +19,7 @@ async getFamilies() {
 
 async createNewFamily(dto: CreateFamilyRequestDto) {
   const token = await getCookies();
-  console.log("TOKEN:", token);
+  // console.log("TOKEN:", token);
 
   if (!dto.familyAvatar) {
     throw new Error("Family avatar file is required");

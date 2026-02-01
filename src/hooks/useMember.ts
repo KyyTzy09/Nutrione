@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { memberService } from "@/services/MemberService";
-import { AddFamilyMembersRequestDto, FamilyMemberDto } from "@/common/dto/memberDto";
+import { AddFamilyMembersRequestDto } from "@/common/dto/memberDto";
 import toast from "react-hot-toast";
 
 export const useGetFamilyMembers = (familyId?: string) => {

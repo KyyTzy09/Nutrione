@@ -15,10 +15,12 @@ export default function QuestionnaireContainer() {
   const { data, isLoading } = useGetQuestionnaire(userId || "");
   const { mutate: updateQuestion, isPending: updatePending } = useUpdateQuestionnaire(userId || "");
 
-  console.log(data);
+  // console.log(data);
 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<UpdateQuestionnairesDto[]>([]);
+    const router = useRouter();
+
 
   if (isLoading) return <p>Loading...</p>;
   if (!data) return <p>Questionnaire tidak ditemukan</p>;
@@ -43,7 +45,6 @@ export default function QuestionnaireContainer() {
     });
   };
 
-  const router = useRouter();
 
   const handleNext = () => {
     if (step < questions.length - 1) {

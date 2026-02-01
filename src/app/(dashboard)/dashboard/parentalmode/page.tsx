@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { FamilyProfileCard } from '@/components/parentalmode/FamilyProfileCard';
 import { FamilyMemberCard } from '@/components/parentalmode/FamilyMemberCard';
 import { AddFamilyMemberForm } from '@/components/parentalmode/AddMember';
-import { MemberDetailModal } from '@/components/parentalmode/MemberDetailModal';
 import { Users, Plus } from 'lucide-react';
 
 export default function ParentalModePage() {
@@ -123,15 +122,19 @@ export default function ParentalModePage() {
                 )}
 
                 {!membersLoading && Array.isArray(members?.data) && members.data.length > 0 && (
+                  // <div className="space-y-4">
+                  //   {members.data.map((member: any) => (
+                  //     <FamilyMemberCard
+                  //       key={member.ID}
+                  //       member={member}
+                  //       onViewDetail={(m) => setSelectedMember(m)}
+                  //     />
+                  //   ))}
+                  // </div>
                   <div className="space-y-4">
-                    {members.data.map((member: any) => (
-                      <FamilyMemberCard
-                        key={member.id}
-                        member={member}
-                        onViewDetail={(m) => setSelectedMember(m)}
-                      />
-                    ))}
-                  </div>
+  <FamilyMemberCard familyID={family?.data?.id || ''} />
+</div>
+
                 )}
               </div>
             </div>
@@ -139,13 +142,7 @@ export default function ParentalModePage() {
         </div>
       </div>
 
-      {/* Member Detail Modal */}
-      {selectedMember && (
-        <MemberDetailModal
-          member={selectedMember}
-          onClose={() => setSelectedMember(null)}
-        />
-      )}
+
     </div>
   );
 }
