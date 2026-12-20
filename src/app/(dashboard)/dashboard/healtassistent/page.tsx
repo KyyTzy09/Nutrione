@@ -5,14 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { useSidebarLayout } from "@/components/ui/LayoutClient";
 import { useChatSubmit } from "@/hooks/useChatSubmit";
 import { useGetAIChatMessagesByChatID } from "@/hooks/useAIMessage";
-import { useSocket } from "@/common/lib/socketIo";
+import { useRealtime, useRealtimeEvent } from "@/providers/RealtimeProvider";
 import { ChatInput } from "@/components/healtassistent/BtnChat";
 import { ChatMessage } from "@/components/healtassistent/Message";
 import { LoadingAnimation } from "@/components/healtassistent/LoadingAnimation";
 import { AIMessageModel } from "@/common/model/aimessage";
 
 export default function ChatAIPage() {
-  const socket = useSocket();
+  const { joinRoom, leaveRoom } = useRealtime();
   const searchParams = useSearchParams();
   const chatId = searchParams.get("chatId");
 
@@ -76,7 +76,6 @@ export default function ChatAIPage() {
     chatId: chatId ?? "",
     input,
     setInput,
-    socket,
     onOptimisticUpdate: addOptimisticMessage,
   });
 
@@ -89,48 +88,85 @@ export default function ChatAIPage() {
   }, [submitToServer, input]);
 
   /* =======================
-     SOCKET ROOM
+     WEBSOCKET ROOM
   ======================== */
   useEffect(() => {
-    if (!socket || !chatId) return;
+    if (!chatId) return;
 
-    socket.emit("join:room", chatId);
+    joinRoom(chatId);
     return () => {
-      socket.emit("leave:room", chatId);
+      leaveRoom(chatId);
     };
-  }, [socket, chatId]);
+  }, [chatId, joinRoom, leaveRoom]);
 
   /* =======================
-     SOCKET MESSAGE HANDLER
+     WEBSOCKET MESSAGE HANDLER
   ======================== */
-  useEffect(() => {
-    if (!socket || !chatId) return;
+  const handleNewMessage = useCallback(
+    (raw: Partial<AIMessageModel> & Record<string, unknown>) => {
+      if (!raw || typeof raw !== "object") return;
 
-    const handleNewMessage = (msg: AIMessageModel) => {
-      setMessages(prev => {
+      const msgChatId = (raw.chat_id ?? raw.ChatID) as string | undefined;
+      if (chatId && msgChatId && msgChatId !== chatId) return;
+
+      const msgId = (raw.id ?? raw.ID) as string | undefined;
+      const senderRole = (raw.sender_role ?? raw.SenderRole) as
+        | "USER"
+        | "ASSISTANT"
+        | undefined;
+      const content = (raw.content ?? raw.Content) as string | undefined;
+      const imageUrl = (raw.image_url ?? raw.ImageURL ?? "") as string;
+      const confidence = (raw.confidence ?? raw.Confidence ?? null) as
+        | string
+        | null;
+      const userId = (raw.user_id ?? raw.UserID ?? "") as string;
+      const createdAt = (raw.CreatedAt ?? raw.created_at ?? new Date()) as Date;
+      const updatedAt = (raw.UpdatedAt ?? raw.updated_at ?? createdAt) as Date;
+
+      if (!msgId || !senderRole || content === undefined) {
+        if (raw.error) {
+          setIsWaitingForResponse(false);
+        }
+        return;
+      }
+
+      const normalized: AIMessageModel = {
+        ...(raw as AIMessageModel),
+        id: msgId,
+        chat_id: msgChatId ?? chatId ?? "",
+        sender_role: senderRole,
+        content,
+        image_url: imageUrl,
+        confidence,
+        user_id: userId,
+        CreatedAt: createdAt,
+        UpdatedAt: updatedAt,
+      };
+
+      setMessages((prev) => {
         // anti duplicate
-        if (prev.some(m => m.id === msg.id)) return prev;
+        if (prev.some((m) => m.id === normalized.id)) return prev;
 
         // buang optimistic message
-        const clean = prev.filter(m => !m.id.startsWith("temp-"));
+        const clean = prev.filter((m) => !m.id.startsWith("temp-"));
 
-        return [...clean, msg];
+        return [...clean, normalized];
       });
 
-      // 🔑 LOADING MATI HANYA JIKA AI DATANG
-      if (msg.sender_role === "ASSISTANT") {
+      // LOADING MATI HANYA JIKA AI DATANG
+      if (normalized.sender_role === "ASSISTANT") {
         setIsWaitingForResponse(false);
       }
 
       scrollToBottom();
-    };
+    },
+    [chatId, scrollToBottom]
+  );
 
-    socket.on("new:message", handleNewMessage);
-
-    return () => {
-      socket.off("new:message", handleNewMessage);
-    };
-  }, [socket, chatId, scrollToBottom]);
+  useRealtimeEvent<Partial<AIMessageModel> & Record<string, unknown>>(
+    "aichat:updated",
+    handleNewMessage
+  );
 
   /* =======================
      SAFETY TIMEOUT (OPTIONAL)

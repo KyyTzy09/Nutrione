@@ -3,7 +3,12 @@
 import React from 'react';
 import Image from 'next/image';
 import { X, TrendingUp, TrendingDown, Activity, Apple, Flame, Target } from 'lucide-react';
-import { FamilyMember } from './FamilyMemberCard';
+export interface FamilyMember {
+  name: string;
+  avatar: string;
+  currentCalories: number;
+  targetCalories: number;
+}
 
 interface Props {
   member: FamilyMember;

@@ -1,24 +1,43 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { ArrowLeft, Send, User, CheckCheck } from "lucide-react"
+import { useQueryClient } from "@tanstack/react-query"
+import { ArrowLeft, Send, CheckCheck } from "lucide-react"
 import { useCreateDoctorMessage, useGetMessagesByRoomID } from "@/hooks/useDoctorChatMessage"
 import { useDoctorChatById } from "@/hooks/useDoctorChat"
-import { DoctorChatMessage } from "@/common/types/doctor.type"
+import { useRealtime, useRealtimeEvent } from "@/providers/RealtimeProvider"
 
 export default function KonsultanPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const queryClient = useQueryClient()
+  const { joinConsultRoom, leaveConsultRoom } = useRealtime()
   const chatId = searchParams.get("chatId") as string;
 
   const { data, isLoading } = useDoctorChatById(chatId)
-  const { data: messages, isLoading: loadMessage } = useGetMessagesByRoomID(chatId || "");
+  const { data: messages } = useGetMessagesByRoomID(chatId || "");
 
   const { mutate: createMessage, isPending } = useCreateDoctorMessage()
 
   const [message, setMessage] = useState("")
   const bottomRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!chatId) return
+    joinConsultRoom(chatId)
+    return () => {
+      leaveConsultRoom(chatId)
+    }
+  }, [chatId, joinConsultRoom, leaveConsultRoom])
+
+  const handleIncomingMessage = useCallback(() => {
+    if (!chatId) return
+    queryClient.invalidateQueries({ queryKey: ["doctor-messages", chatId] })
+    queryClient.invalidateQueries({ queryKey: ["user-doctor-chatrooms"] })
+  }, [chatId, queryClient])
+
+  useRealtimeEvent("consult:message", handleIncomingMessage)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })

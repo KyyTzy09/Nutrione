@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Flame, Droplet, Cookie, Apple, InfoIcon } from "lucide-react";
 import { FoodDetailForm } from "@/components/scan/FoodDetailForm";
 import { useSidebarLayout } from "@/components/ui/LayoutClient";
 import { useGetFoodScanByID, useGetUserScans } from "@/hooks/ScanHook";
 import Link from "next/link";
 import { Button } from "@headlessui/react";
-import { useSocket } from "@/common/lib/socketIo";
+import { useRealtimeEvent } from "@/providers/RealtimeProvider";
 import { FoodScanModel } from "@/common/model/foodscan";
 import { useQueryClient } from "@tanstack/react-query";
 import { FoodInsightDto } from "@/common/dto/foodInsightDto";
@@ -17,7 +17,6 @@ export default function ScanFoodPage() {
   const [insight, setInsigt] = useState<FoodInsightDto | null>(null);
   const params = useSearchParams();
   const router = useRouter();
-  const socket = useSocket();
   const queryClient = useQueryClient();
 
   const foodScanId = params.get("id");
@@ -72,30 +71,19 @@ export default function ScanFoodPage() {
   };
 
   // handle Websocket
-  useEffect(() => {
-    const handler = (data: FoodScanModel) => {
-      queryClient.invalidateQueries({
-        queryKey: ["foodscan", foodScanId],
-        refetchType: "all",
-      });
-    };
+  const handleFoodScanUpdated = useCallback(() => {
+    queryClient.invalidateQueries({
+      queryKey: ["foodscan", foodScanId],
+      refetchType: "all",
+    });
+  }, [queryClient, foodScanId]);
 
-    socket?.on("refresh:foodscan", handler);
-    return () => {
-      socket?.off("refresh:foodscan", handler);
-    };
-  }, [socket, queryClient]);
+  const handleInsightUpdated = useCallback((data: FoodInsightDto) => {
+    setInsigt(data);
+  }, []);
 
-    useEffect(() => {
-    const handler = (data: FoodInsightDto) => {
-      setInsigt(data);
-    };
-
-    socket?.on("refresh:ai-insight", handler);
-    return () => {
-      socket?.off("refresh:ai-insight", handler);
-    };
-  }, [socket, queryClient]);
+  useRealtimeEvent<FoodScanModel>("foodscan:updated", handleFoodScanUpdated);
+  useRealtimeEvent<FoodInsightDto>("insight:updated", handleInsightUpdated);
 
   return (
     <div className={`${containerWidth} mx-auto px-4 py-6 -mt-7`}>

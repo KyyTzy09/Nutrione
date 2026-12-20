@@ -35,9 +35,8 @@ export const FamilyMemberCard: React.FC<Props> = ({ member }) => {
 
   return (
     <div className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition">
-      {/* Nama Member */}
       <p className="text-sm font-semibold text-gray-900 truncate">
-  {member?.UserID} - {member?.Role}
+  Member: {member?.UserID} - {member?.Role}
 </p>
 
 

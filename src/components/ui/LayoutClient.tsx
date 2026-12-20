@@ -9,6 +9,7 @@ import {
 } from "react";
 import Sidebar from "@/components/ui/Sidebar";
 import { Toaster } from "react-hot-toast";
+import { RealtimeProvider } from "@/providers/RealtimeProvider";
 
 type SidebarLayoutContextValue = {
   sidebarCollapsed: boolean;
@@ -92,7 +93,7 @@ export default function LayoutClient({ children }: { children: ReactNode }) {
           </div>
 
           <main className="flex-1 p-6 overflow-auto">
-            {children}
+            <RealtimeProvider>{children}</RealtimeProvider>
           </main>
         </div>
       </div>

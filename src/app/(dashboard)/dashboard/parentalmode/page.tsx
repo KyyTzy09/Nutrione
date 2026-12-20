@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { FamilyProfileCard } from '@/components/parentalmode/FamilyProfileCard';
 import { FamilyMemberCard } from '@/components/parentalmode/FamilyMemberCard';
 import { AddFamilyMemberForm } from '@/components/parentalmode/AddMember';
+import { FamilyMemberDto } from '@/common/dto/memberDto';
 import { Users, Plus } from 'lucide-react';
 
 export default function ParentalModePage() {
@@ -132,8 +133,16 @@ export default function ParentalModePage() {
                   //   ))}
                   // </div>
                   <div className="space-y-4">
-  <FamilyMemberCard familyID={family?.data?.id || ''} />
-</div>
+                    {members.data.map((member: FamilyMemberDto) => (
+                      <FamilyMemberCard
+                        key={member.ID}
+                        member={{
+                          ...member,
+                          name: member.User?.full_name || member.User?.email || member.UserID,
+                        }}
+                      />
+                    ))}
+                  </div>
 
                 )}
               </div>

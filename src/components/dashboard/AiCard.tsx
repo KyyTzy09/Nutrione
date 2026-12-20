@@ -1,17 +1,25 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import {
   aiInsightService,
-  AiInsightResponse,
 } from "@/services/AiInsightService";
+import { useRealtimeEvent } from "@/providers/RealtimeProvider";
 
 export default function AiInsightCard() {
+  const queryClient = useQueryClient();
   const { data: insight, isLoading, isError } = useQuery({
     queryKey: ["ai-insight-latest"],
     queryFn: () => aiInsightService.getAiInsight(),
   });
+
+  const handleInsightUpdated = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ["ai-insight-latest"] });
+  }, [queryClient]);
+
+  useRealtimeEvent("insight:updated", handleInsightUpdated);
 
   if (isLoading) {
     return (
