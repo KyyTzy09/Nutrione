@@ -1,23 +1,25 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
+
 export function LoadingAnimation() {
   return (
-    <div className="flex items-start gap-3 animate-fadeIn">
-      <div className="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center shrink-0 shadow-sm">
-        <span className="text-sm font-bold text-gray-900">AI</span>
+    <div className="flex items-end gap-2.5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#FFE766] border border-[#F0D75A] text-[#141413]">
+        <Sparkles className="h-4 w-4" strokeWidth={2.3} />
       </div>
-      <div className="bg-gray-100 rounded-2xl p-4 flex gap-2 items-center shadow-sm">
-        <span 
-          className="w-2.5 h-2.5 bg-gray-500 rounded-full animate-bounce" 
-          style={{ animationDelay: '0s' }} 
+      <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm bg-white border border-border px-4 py-3.5 shadow-[0_2px_10px_rgba(20,20,19,0.04)]">
+        <span
+          className="h-2 w-2 rounded-full bg-[#141413] animate-bounce"
+          style={{ animationDelay: "0s" }}
         />
-        <span 
-          className="w-2.5 h-2.5 bg-gray-500 rounded-full animate-bounce" 
-          style={{ animationDelay: '0.15s' }} 
+        <span
+          className="h-2 w-2 rounded-full bg-[#141413]/70 animate-bounce"
+          style={{ animationDelay: "0.14s" }}
         />
-        <span 
-          className="w-2.5 h-2.5 bg-gray-500 rounded-full animate-bounce" 
-          style={{ animationDelay: '0.3s' }} 
+        <span
+          className="h-2 w-2 rounded-full bg-[#141413]/45 animate-bounce"
+          style={{ animationDelay: "0.28s" }}
         />
       </div>
     </div>

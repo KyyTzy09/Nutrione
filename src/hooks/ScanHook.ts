@@ -17,6 +17,7 @@ export const useCreateFoodScan = (
     mutationFn: (dto: FoodScanDto) => foodScanService.scanFood(dto),
 
     onSuccess: ({ data: { id } }) => {
+      queryClient.invalidateQueries({ queryKey: ["userFoodScans"] })
       toast.success("Scan berhasil")
       router.push(`/dashboard/scanmakanan/result?id=${id}`)
     },

@@ -12,6 +12,15 @@ class AIChatService {
     });
   }
 
+  async GetOrCreateSession() {
+    const token = await getCookies();
+    return await apiClient<{ data: AIChatDto }>({
+      url: `/aichats/session`,
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
 
   async CreateNewChat(): Promise<AIChatDto & { id: string }> {
     const token = await getCookies();

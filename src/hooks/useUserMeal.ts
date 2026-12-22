@@ -48,6 +48,8 @@ export const useAddUserMeals = (options?: {
 
       queryClient.invalidateQueries({ queryKey: ["user-meals"] });
       queryClient.invalidateQueries({ queryKey: ["user-meals-today"] });
+      queryClient.invalidateQueries({ queryKey: ["familyMembers"] });
+      queryClient.invalidateQueries({ queryKey: ["family"] });
 
       options?.onSuccess?.();
     },

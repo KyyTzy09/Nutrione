@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, Save } from "lucide-react";
 import { useAddUserMeals } from "@/hooks/useUserMeal";
 import { UserMealTime } from "@/common/dto/usermealtimeDto";
 import { useRouter } from "next/navigation";
-
+import toast from "react-hot-toast";
 
 interface NutritionValue {
   calories: number;
@@ -22,50 +22,58 @@ interface FoodFormData {
 
 interface FoodDetailFormProps {
   nutrition: NutritionValue;
+  defaultFoodName?: string;
 }
 
+const mealOptions: { text: string; value: UserMealTime }[] = [
+  { text: "Makan Pagi", value: "BREAKFAST" },
+  { text: "Makan Siang", value: "LUNCH" },
+  { text: "Makan Malam", value: "DINNER" },
+  { text: "Camilan", value: "SNACK" },
+];
 
-export function FoodDetailForm({ nutrition }: FoodDetailFormProps) {
-  
-const router = useRouter();
+export function FoodDetailForm({
+  nutrition,
+  defaultFoodName = "",
+}: FoodDetailFormProps) {
+  const router = useRouter();
   const { mutate: addUserMeal, isPending } = useAddUserMeals({
     onSuccess: () => {
-      router.push("/dashboard/scanmakanan");
+      router.push("/dashboard/riwayatharian");
       router.refresh();
-    }
+    },
   });
 
   const [formData, setFormData] = useState<FoodFormData>({
-    foodName: "",
-    portion: 0,
+    foodName: defaultFoodName,
+    portion: 1,
     time: { title: "", value: "" },
   });
 
   const [showMealDropdown, setShowMealDropdown] = useState(false);
 
-  const mealOptions: { text: string; value: UserMealTime }[] = [
-    { text: "Makan Pagi", value: "BREAKFAST" },
-    { text: "Makan Siang", value: "LUNCH" },
-    { text: "Makan Malam", value: "DINNER" },
-    { text: "Snack", value: "SNACK" },
-  ];
+  // Sync AI-detected food name once loaded
+  useEffect(() => {
+    if (defaultFoodName && !formData.foodName) {
+      setFormData((prev) => ({ ...prev, foodName: defaultFoodName }));
+    }
+  }, [defaultFoodName, formData.foodName]);
 
   const handleSubmit = () => {
-    if (!formData.foodName) {
-      alert("Nama makanan wajib diisi");
+    if (!formData.foodName.trim()) {
+      toast.error("Nama makanan wajib diisi");
       return;
     }
 
     if (!formData.time.value) {
-      alert("Silakan pilih waktu makan");
+      toast.error("Silakan pilih waktu makan");
       return;
     }
 
     addUserMeal({
-      food_name: formData.foodName,
-      portion: formData.portion,
+      food_name: formData.foodName.trim(),
+      portion: formData.portion || 1,
       time: formData.time.value,
-
       calories: nutrition.calories,
       protein: nutrition.protein,
       fat: nutrition.fat,
@@ -74,15 +82,19 @@ const router = useRouter();
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
-      <h3 className="text-base font-bold text-gray-900 mb-5">
-        Konfirmasi Detail Makanan
-      </h3>
+    <div className="rounded-3xl bg-white border border-border/80 p-6 shadow-[0_6px_24px_rgba(20,20,19,0.04)] space-y-5">
+      <div>
+        <h3 className="text-lg font-extrabold text-[#141413]">
+          Konfirmasi & Simpan Makanan
+        </h3>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Sesuaikan nama atau porsi sebelum dimasukkan ke riwayat harianmu.
+        </p>
+      </div>
 
       <div className="space-y-4">
-        {/* Nama */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
             Nama Makanan
           </label>
           <input
@@ -91,48 +103,52 @@ const router = useRouter();
             onChange={(e) =>
               setFormData({ ...formData, foodName: e.target.value })
             }
-            className="w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-yellow-400"
-            placeholder="Masukkan nama makanan"
+            className="w-full h-11 px-4 bg-[#F6F6F3] border border-border rounded-xl text-sm font-medium text-[#141413] outline-none focus:border-[#141413] transition-colors"
+            placeholder="Contoh: Nasi Gudeg Komplit"
           />
         </div>
 
-        {/* Porsi & Waktu */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* Porsi */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Porsi
+            <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+              Jumlah Porsi
             </label>
             <input
               type="number"
+              min={1}
               value={formData.portion}
               onChange={(e) =>
-                setFormData({ ...formData, portion: Number(e.target.value) })
+                setFormData({
+                  ...formData,
+                  portion: Math.max(1, Number(e.target.value) || 1),
+                })
               }
-              className="w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-yellow-400"
+              className="w-full h-11 px-4 bg-[#F6F6F3] border border-border rounded-xl text-sm font-semibold text-[#141413] tabular-nums outline-none focus:border-[#141413] transition-colors"
             />
           </div>
 
-          {/* Waktu */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
               Waktu Makan
             </label>
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setShowMealDropdown(!showMealDropdown)}
-                className="w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm flex justify-between items-center"
+                onClick={() => setShowMealDropdown((v) => !v)}
+                className="w-full h-11 px-4 bg-[#F6F6F3] border border-border rounded-xl text-sm font-medium text-[#141413] flex justify-between items-center cursor-pointer hover:border-[#141413]/40 transition-colors"
               >
-                <span>{formData.time.title || "Pilih waktu makan"}</span>
-                <ChevronDown className="w-4 h-4" />
+                <span className={formData.time.title ? "text-[#141413]" : "text-muted-foreground"}>
+                  {formData.time.title || "Pilih waktu makan"}
+                </span>
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
               </button>
 
               {showMealDropdown && (
-                <div className="absolute mt-2 w-full bg-white border rounded-xl shadow z-10">
+                <div className="absolute mt-1.5 w-full bg-white border border-border rounded-2xl shadow-lg overflow-hidden z-20">
                   {mealOptions.map(({ text, value }) => (
                     <button
                       key={value}
+                      type="button"
                       onClick={() => {
                         setFormData({
                           ...formData,
@@ -140,7 +156,7 @@ const router = useRouter();
                         });
                         setShowMealDropdown(false);
                       }}
-                      className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm"
+                      className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#141413] hover:bg-[#FFE766]/40 transition-colors cursor-pointer"
                     >
                       {text}
                     </button>
@@ -151,18 +167,22 @@ const router = useRouter();
           </div>
         </div>
 
-        {/* Buttons */}
-        <div className="grid grid-cols-2 gap-3 pt-2">
-          <button className="py-3 bg-gray-100 rounded-xl text-sm font-semibold">
-            Batalkan
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => router.push("/dashboard/scanmakanan")}
+            className="h-12 sm:w-36 bg-[#ECECE8] hover:bg-[#E2E2DC] rounded-2xl text-sm font-bold text-[#141413] transition-colors cursor-pointer"
+          >
+            Kembali
           </button>
 
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={isPending}
-            className="py-3 bg-yellow-400 hover:bg-yellow-500 disabled:opacity-60 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+            className="flex-1 h-12 bg-[#FFE766] border border-[#F0D75A] hover:bg-[#F5D63D] disabled:opacity-60 rounded-2xl text-sm font-extrabold text-[#141413] flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            <Save className="w-4 h-4" />
+            <Save className="w-4 h-4" strokeWidth={2.3} />
             {isPending ? "Menyimpan..." : "Simpan ke Riwayat Harian"}
           </button>
         </div>

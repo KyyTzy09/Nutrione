@@ -44,7 +44,7 @@ class FoodScanService {
 
   async getUserFoodScans() {
     const token = await getCookies()
-    return apiClient({
+    return apiClient<{ data: FoodScanModel[] }>({
       method: "get",
       url: "/foodscans/user",
       headers: { Authorization: `Bearer ${token}` }

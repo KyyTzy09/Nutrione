@@ -18,6 +18,16 @@ class AiMessageService {
 
   }
 
+  // 1b. POST /aichats/message/{messageId}/retry - RetryMessageByID (in-place update)
+  async retryMessageById(messageId: string) {
+    const token = await getCookies();
+    return await apiClient<{ data: AIMessageModel }>({
+      url: `/aichats/message/${messageId}/retry`,
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
   // 2. POST /aichats/{aichatID}/message - CreateNewMessage
   async createNewMessage(
     aichatID: string,
