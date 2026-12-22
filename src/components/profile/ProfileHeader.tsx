@@ -19,10 +19,10 @@ export const ProfileHeader = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !user?.id)
+    if (!file || !user?.id) return;
 
     uploadAvatar.mutate({
-      avatar: file!,
+      avatar: file,
     });
 
     e.target.value = "";

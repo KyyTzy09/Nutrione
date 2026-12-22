@@ -13,51 +13,48 @@ import toast from "react-hot-toast";
 export const useProfile = () => {
   const queryClient = useQueryClient();
 
-
-const useCurrentProfile = () => {
-  return useQuery<ProfileModel>({
-    queryKey: ["profile"],
-    queryFn: async () => {
-      const res = await profileService.getProfile() as ApiResponse<ProfileModel>;
-      return res.data;
-    },
-  });
-};
-
+  const useCurrentProfile = () => {
+    return useQuery<ProfileModel>({
+      queryKey: ["profile"],
+      queryFn: async () => {
+        const res = (await profileService.getProfile()) as ApiResponse<ProfileModel>;
+        return res.data;
+      },
+      retry: false,
+      staleTime: 30_000,
+    });
+  };
 
   const updateProfileMutation = useMutation({
     mutationKey: ["updateProfile"],
     mutationFn: async (dto: UpdateProfileDto) => {
-      profileService.updateProfile(dto);
+      return await profileService.updateProfile(dto);
     },
     onSuccess: () => {
-      // refresh profile setelah update
       queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Profile updated successfully");
+      toast.success("Profil berhasil diperbarui");
+    },
+    onError: () => {
+      toast.error("Gagal memperbarui profil");
     },
   });
 
   const uploadAvatarMutation = useMutation({
     mutationKey: ["uploadAvatar"],
     mutationFn: async (dto: UploadAvatarDto) => {
-      profileService.uploadAvatar(dto);
+      return await profileService.uploadAvatar(dto);
     },
     onSuccess: () => {
-      // refresh profile setelah upload avatar
       queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Avatar uploaded successfully");
+      toast.success("Foto profil berhasil diperbarui");
     },
-
-    onError: (error) => {
-      toast.error("Failed to upload avatar");
-    }
+    onError: () => {
+      toast.error("Gagal mengunggah foto profil");
+    },
   });
 
   return {
-    // query
     useCurrentProfile,
-
-    // mutations
     updateProfile: updateProfileMutation,
     uploadAvatar: uploadAvatarMutation,
   };

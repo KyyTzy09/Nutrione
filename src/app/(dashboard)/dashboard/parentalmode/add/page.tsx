@@ -1,173 +1,315 @@
-'use client';
+"use client";
 
-import { useCreateFamily } from '@/hooks/useFamily';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Users, Upload, ArrowLeft } from 'lucide-react';
-import Image from 'next/image';
+import React, { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import {
+  Users,
+  Upload,
+  ArrowLeft,
+  Loader2,
+  ImagePlus,
+  CheckCircle2,
+  Link2,
+  ShieldAlert,
+} from "lucide-react";
+import toast from "react-hot-toast";
+
+import { useCreateFamily } from "@/hooks/useFamily";
+import { useProfile } from "@/hooks/useProfile";
 
 export default function AddFamilyPage() {
   const router = useRouter();
   const { mutate, isPending } = useCreateFamily();
+  const { useCurrentProfile } = useProfile();
+  const { data: profile, isLoading: loadingProfile } = useCurrentProfile();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const userAge = useMemo(() => {
+    const dob = profile?.date_of_birth;
+    if (!dob) return null;
+    const birth = new Date(dob);
+    if (Number.isNaN(birth.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birth.getDate())
+    ) {
+      age--;
+    }
+    return age;
+  }, [profile?.date_of_birth]);
+
+  const isUnderAge = userAge !== null && userAge < 17;
+
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [avatar, setAvatar] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const applyFile = (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Pilih file gambar (JPG, PNG, atau WebP)");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Ukuran gambar maksimal 5 MB");
+      return;
+    }
+    setAvatar(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAvatar(file);
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
-    }
+    applyFile(e.target.files?.[0]);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    applyFile(e.dataTransfer.files?.[0]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim()) return;
-    if (!avatar) return;
+    if (!name.trim()) {
+      toast.error("Nama keluarga wajib diisi");
+      return;
+    }
+    if (!avatar) {
+      toast.error("Unggah foto grup keluarga terlebih dahulu");
+      return;
+    }
 
     mutate(
       {
-        name,
-        description,
+        name: name.trim(),
+        description: description.trim(),
         familyAvatar: avatar,
       },
       {
         onSuccess: () => {
-          router.push('/dashboard/parentalmode');
+          router.push("/dashboard/parentalmode");
+        },
+        onError: (err: unknown) => {
+          const msg =
+            (err as { response?: { data?: { message?: string } } })?.response
+              ?.data?.message || "Gagal membuat grup keluarga";
+          toast.error(msg);
         },
       }
     );
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className="max-w-2xl mx-auto">
-        {/* Back Button */}
+  if (loadingProfile) {
+    return (
+      <div className="max-w-2xl mx-auto pt-3 space-y-6">
+        <div className="h-9 w-48 rounded-xl bg-white border border-border animate-pulse" />
+        <div className="h-72 rounded-3xl bg-white border border-border animate-pulse" />
+      </div>
+    );
+  }
+
+  if (isUnderAge) {
+    return (
+      <div className="max-w-2xl mx-auto pt-3 space-y-6">
         <button
-          onClick={() => router.back()}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
+          type="button"
+          onClick={() => router.push("/dashboard/parentalmode")}
+          className="inline-flex items-center gap-2 rounded-xl bg-white border border-border px-3.5 py-2 text-xs font-bold text-[#141413] hover:bg-[#F6F6F3] transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-5 h-5" />
-          Kembali
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Kembali ke Mode Keluarga
         </button>
 
-        {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-yellow-400 to-orange-400 p-8 text-center">
-            <div className="bg-white w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="w-10 h-10 text-yellow-600" />
-            </div>
-            <h1 className="text-3xl font-bold text-white drop-shadow-sm mb-2">
-              Buat Family Baru
+        <motion.section
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="rounded-3xl bg-white border border-border p-8 sm:p-10 shadow-[0_10px_30px_rgba(20,20,19,0.06)] flex flex-col items-center text-center"
+        >
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-[#FFE766] border border-[#F0D75A] text-[#141413]">
+            <ShieldAlert className="h-8 w-8" strokeWidth={2.2} />
+          </div>
+          <h1 className="text-2xl font-extrabold text-[#141413] tracking-tight">
+            Khusus Pengguna Berusia 17 Tahun ke Atas
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground max-w-md leading-relaxed">
+            Saat ini akunmu belum memenuhi batas usia untuk membuat grup
+            keluarga sendiri. Kamu tetap bisa bergabung ke grup keluarga
+            menggunakan kode atau link undangan dari orang tua.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard/parentalmode/join")}
+              className="inline-flex h-11 items-center gap-2 rounded-2xl bg-[#FFE766] border border-[#F0D75A] hover:bg-[#F5D63D] px-6 text-sm font-extrabold text-[#141413] transition-colors cursor-pointer"
+            >
+              <Link2 className="h-4 w-4" strokeWidth={2.4} />
+              Gabung dengan Keluarga
+            </button>
+          </div>
+        </motion.section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto pt-3 space-y-6">
+      <button
+        type="button"
+        onClick={() => router.push("/dashboard/parentalmode")}
+        className="inline-flex items-center gap-2 rounded-xl bg-white border border-border px-3.5 py-2 text-xs font-bold text-[#141413] hover:bg-[#F6F6F3] transition-colors cursor-pointer"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Kembali ke Mode Keluarga
+      </button>
+
+      <motion.section
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="rounded-3xl bg-white border border-border shadow-[0_10px_30px_rgba(20,20,19,0.06)] overflow-hidden"
+      >
+        {/* Solid Charcoal Header */}
+        <div className="bg-[#141413] text-white p-6 sm:p-8 flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFE766] text-[#141413]">
+            <Users className="h-7 w-7" strokeWidth={2.3} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-white">
+              Buat Grup Keluarga
             </h1>
-            <p className="text-white/90">
-              Mulai pantau kesehatan keluarga Anda
+            <p className="mt-1 text-sm text-white/75">
+              Kamu akan terdaftar sebagai Orang Tua dan dapat mengundang anggota
+              melalui link khusus.
+            </p>
+          </div>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
+          {/* Drag-and-drop Avatar Upload */}
+          <div className="space-y-2">
+            <label className="block text-xs font-extrabold text-[#141413]">
+              Foto Grup Keluarga <span className="text-[#B91C1C]">*</span>
+            </label>
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className={`rounded-2xl border-2 border-dashed p-5 transition-colors cursor-pointer flex flex-col sm:flex-row items-center gap-5 ${
+                isDragging
+                  ? "border-[#141413] bg-[#FFE766]/20"
+                  : "border-border bg-[#F6F6F3]/70 hover:border-[#141413]/40"
+              }`}
+            >
+              {previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Preview foto keluarga"
+                  className="h-20 w-20 shrink-0 rounded-2xl object-cover border border-border shadow-xs"
+                />
+              ) : (
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white border border-border text-[#141413]">
+                  <ImagePlus className="h-7 w-7" strokeWidth={2} />
+                </div>
+              )}
+
+              <div className="text-center sm:text-left space-y-1 flex-1">
+                <p className="text-sm font-extrabold text-[#141413]">
+                  {avatar ? avatar.name : "Tarik & lepas foto atau klik untuk memilih"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Format JPG, PNG, atau WebP (maksimal 5 MB)
+                </p>
+                <span className="inline-flex items-center gap-1.5 mt-1 rounded-xl bg-white border border-border px-3 py-1.5 text-xs font-bold text-[#141413]">
+                  <Upload className="h-3.5 w-3.5" />
+                  {previewUrl ? "Ganti Foto" : "Pilih Foto"}
+                </span>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </div>
+          </div>
+
+          {/* Name Input */}
+          <div className="space-y-2">
+            <label
+              htmlFor="family-name"
+              className="block text-xs font-extrabold text-[#141413]"
+            >
+              Nama Keluarga <span className="text-[#B91C1C]">*</span>
+            </label>
+            <input
+              id="family-name"
+              type="text"
+              maxLength={25}
+              placeholder="Contoh: Keluarga Santoso"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="h-11 w-full rounded-2xl border border-border bg-[#F6F6F3] px-4 text-sm font-semibold text-[#141413] placeholder:font-normal placeholder:text-muted-foreground focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141413]/20 transition-colors"
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Maksimal 25 karakter ({name.length}/25)
             </p>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="p-8 space-y-6">
-            {/* Avatar Upload */}
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-3">
-                Avatar Family
-              </label>
-              <div className="flex items-center gap-6">
-                {previewUrl ? (
-                  <div className="relative w-32 h-32 rounded-full overflow-hidden ring-4 ring-yellow-100">
-                    <Image
-                      src={previewUrl}
-                      alt="Preview"
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div className="w-32 h-32 bg-gray-100 rounded-full flex items-center justify-center">
-                    <Upload className="w-12 h-12 text-gray-400" />
-                  </div>
-                )}
-                <div className="flex-1">
-                  <label
-                    htmlFor="avatar-upload"
-                    className="cursor-pointer inline-block bg-yellow-400 hover:bg-yellow-500 px-6 py-3 rounded-lg font-semibold transition-colors"
-                  >
-                    Pilih Gambar
-                  </label>
-                  <input
-                    id="avatar-upload"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                    required
-                  />
-                  <p className="text-sm text-gray-500 mt-2">
-                    JPG, PNG, atau GIF (Max 5MB)
-                  </p>
-                </div>
-              </div>
-            </div>
+          {/* Description Input */}
+          <div className="space-y-2">
+            <label
+              htmlFor="family-desc"
+              className="block text-xs font-extrabold text-[#141413]"
+            >
+              Deskripsi Singkat
+            </label>
+            <textarea
+              id="family-desc"
+              rows={3}
+              placeholder="Contoh: Pemantauan kalori dan gizi harian keluarga di rumah."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full rounded-2xl border border-border bg-[#F6F6F3] p-4 text-sm text-[#141413] placeholder:text-muted-foreground focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141413]/20 transition-colors resize-none"
+            />
+          </div>
 
-            {/* Name Input */}
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">
-                Nama Family <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Contoh: Keluarga Bahagia"
-                className="w-full border-2 border-gray-300 focus:border-yellow-400 rounded-xl px-4 py-3 focus:outline-none transition-colors"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-
-            {/* Description Input */}
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">
-                Deskripsi
-              </label>
-              <textarea
-                placeholder="Ceritakan sedikit tentang keluarga Anda..."
-                className="w-full border-2 border-gray-300 focus:border-yellow-400 rounded-xl px-4 py-3 focus:outline-none transition-colors resize-none"
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-
-            {/* Submit Button */}
-            <div className="pt-4">
-              <button
-                type="submit"
-                disabled={isPending}
-                className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${
-                  isPending
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900 hover:shadow-lg'
-                }`}
-              >
-                {isPending ? (
-                  <span className="flex items-center justify-center gap-3">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-500"></div>
-                    Membuat Family...
-                  </span>
-                ) : (
-                  'Buat Family'
-                )}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={isPending}
+            className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FFE766] border border-[#F0D75A] hover:bg-[#F5D63D] px-6 text-sm font-extrabold text-[#141413] transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Membuat Grup Keluarga...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="h-4 w-4" strokeWidth={2.4} />
+                Buat Grup Keluarga
+              </>
+            )}
+          </button>
+        </form>
+      </motion.section>
     </div>
   );
 }

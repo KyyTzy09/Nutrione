@@ -13,7 +13,7 @@ class DoctorChatService {
    */
   async GetAllDoctors() {
     const token = await getCookies();
-    return await apiClient<ApiResponse<DoctorChatRoomDto[]>>({
+    return await apiClient<ApiResponse<DoctorChatRoomDto["doctor"][]>>({
       url: `/doctor-chats/`,
       method: "GET",
       headers: { Authorization: `Bearer ${token}` },

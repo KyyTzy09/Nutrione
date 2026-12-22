@@ -10,6 +10,9 @@ export const useGetFamilyMembers = (familyId?: string) => {
     queryKey: ["familyMembers", familyId],
     queryFn: async () => await memberService.getFamilyMembers(familyId!),
     enabled: !!familyId,
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 };
 
