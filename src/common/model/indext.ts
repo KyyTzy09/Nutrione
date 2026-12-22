@@ -19,6 +19,7 @@ export interface UserStore {
   name: string;
   email: string;
   avatar: string;
+  role?: string;
 }
 
 export interface Profile {

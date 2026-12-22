@@ -21,5 +21,9 @@ export async function getCookies() {
 }
 
 export async function deleteCookies() {
-    (await cookies()).delete("session_token")
+    (await cookies()).set("session_token", "", {
+        httpOnly: true,
+        maxAge: 0,
+        path: "/",
+    });
 }

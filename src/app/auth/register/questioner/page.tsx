@@ -1,11 +1,14 @@
 "use client";
 
-import QuestionnaireContainer from "@/components/quest/QuestionnaireContainer";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function QuestionnairePage() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <QuestionnaireContainer />
-    </div>
-  );
+export default function QuestionnaireRedirectPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/dashboard");
+  }, [router]);
+
+  return null;
 }

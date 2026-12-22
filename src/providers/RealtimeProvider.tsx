@@ -12,12 +12,16 @@ import {
 } from "react";
 import { WsBaseURL } from "@/common/constants/api_base_url";
 import { getCookies } from "@/lib/cookie";
+import { useStore } from "@tanstack/react-store";
+import { userStore } from "@/common/lib/store";
 
 export type RealtimeCommandEvent =
   | "join:room"
   | "leave:room"
   | "join:consult-room"
-  | "leave:consult-room";
+  | "leave:consult-room"
+  | "typing:start"
+  | "typing:stop";
 
 export interface RealtimeCommand {
   event: RealtimeCommandEvent;
@@ -34,7 +38,9 @@ type RealtimeHandler<T = unknown> = (payload: T, room?: string) => void;
 
 interface RealtimeContextValue {
   connected: boolean;
+  isUserOnline: (userId: string) => boolean;
   send: (command: RealtimeCommand) => void;
+  sendTyping: (room: string, typing: boolean) => void;
   joinRoom: (room: string) => void;
   leaveRoom: (room: string) => void;
   joinConsultRoom: (room: string) => void;
@@ -53,7 +59,12 @@ const INITIAL_BACKOFF_MS = 1000;
 const MAX_BACKOFF_MS = 10000;
 
 export function RealtimeProvider({ children }: { children: ReactNode }) {
+  const currentUser = useStore(userStore);
+  const activeUserId = currentUser?.id || "";
   const [connected, setConnected] = useState(false);
+  const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(
+    () => new Set()
+  );
 
   const wsRef = useRef<WebSocket | null>(null);
   const handlersRef = useRef<Map<string, Set<RealtimeHandler>>>(new Map());
@@ -66,6 +77,22 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       ws.send(JSON.stringify(command));
     }
   }, []);
+
+  const sendTyping = useCallback(
+    (room: string, typing: boolean) => {
+      if (!room) return;
+      sendRaw({ event: typing ? "typing:start" : "typing:stop", room });
+    },
+    [sendRaw]
+  );
+
+  const isUserOnline = useCallback(
+    (userId: string) => {
+      if (!userId) return false;
+      return onlineUserIds.has(userId);
+    },
+    [onlineUserIds]
+  );
 
   const joinRoom = useCallback(
     (room: string) => {
@@ -174,6 +201,28 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
           const data = JSON.parse(event.data) as RealtimeMessage;
           if (!data || typeof data.event !== "string") return;
 
+          if (data.event === "presence:list") {
+            const payload = data.payload as { user_ids?: string[] } | undefined;
+            if (Array.isArray(payload?.user_ids)) {
+              setOnlineUserIds(new Set(payload.user_ids));
+            }
+          } else if (data.event === "presence:update") {
+            const payload = data.payload as
+              | { user_id?: string; online?: boolean }
+              | undefined;
+            if (payload?.user_id) {
+              setOnlineUserIds((prev) => {
+                const next = new Set(prev);
+                if (payload.online) {
+                  next.add(payload.user_id!);
+                } else {
+                  next.delete(payload.user_id!);
+                }
+                return next;
+              });
+            }
+          }
+
           const listeners = handlersRef.current.get(data.event);
           if (!listeners || listeners.size === 0) return;
 
@@ -214,12 +263,14 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         ws.close();
       }
     };
-  }, []);
+  }, [activeUserId]);
 
   const value = useMemo<RealtimeContextValue>(
     () => ({
       connected,
+      isUserOnline,
       send: sendRaw,
+      sendTyping,
       joinRoom,
       leaveRoom,
       joinConsultRoom,
@@ -228,7 +279,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     }),
     [
       connected,
+      isUserOnline,
       sendRaw,
+      sendTyping,
       joinRoom,
       leaveRoom,
       joinConsultRoom,
