@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
         hostname: "storage.kontaineran.id",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
     ],
   },
 } as any;

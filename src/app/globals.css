@@ -1,40 +1,39 @@
 @import "tailwindcss";
-/* @import "tw-animate-css"; */
 
 @custom-variant dark (&:is(.dark *));
 
-.bg-yellow-section {
-  background: linear-gradient(
-    to bottom,
-    #F3F4F6 0%,
-    #F3F4F6 8%,
-    #fff7cc 20%,
-    #ffe766 45%,
-    #ffe766 75%,
-    #fff7cc 95%,
-    #ffffff 100%
-  );
-}
-
-
-
-
-
-
 @theme inline {
+  /* Fonts */
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Radii */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+
+  /* Core Semantic Surfaces */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
+  /* Brand — NutriOne Warm Yellow with High-Contrast Charcoal Ink */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-border: var(--brand-border);
+  --color-brand-ink: var(--brand-ink);
+
+  /* Primary / Secondary / Muted */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -47,11 +46,28 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+
+  /* Status */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  /* Nutrition Macros */
+  --color-macro-calories: var(--macro-calories);
+  --color-macro-calories-soft: var(--macro-calories-soft);
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-protein-soft: var(--macro-protein-soft);
+  --color-macro-carbs: var(--macro-carbs);
+  --color-macro-carbs-soft: var(--macro-carbs-soft);
+  --color-macro-fat: var(--macro-fat);
+  --color-macro-fat-soft: var(--macro-fat-soft);
+
+  /* Sidebar */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -63,80 +79,307 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.75rem;
+
+  /* Neutrals — Warm Off-White Canvas + Crisp Charcoal Ink */
+  --background: #ffffff;
+  --canvas: #f7f7f5;
+  --foreground: #141413;
+  --card: #ffffff;
+  --card-foreground: #141413;
+  --popover: #ffffff;
+  --popover-foreground: #141413;
+
+  /* NutriOne Brand Yellow (#FFE766) */
+  --brand: #ffe766;
+  --brand-hover: #f5d63d;
+  --brand-strong: #c99700;
+  --brand-soft: #fffbe6;
+  --brand-muted: #fff3b0;
+  --brand-border: #f0d75a;
+  --brand-ink: #141413;
+
+  /* Primary = High-contrast Charcoal for crisp hierarchy */
+  --primary: #141413;
+  --primary-foreground: #fafaf9;
+  --secondary: #f2f1ed;
+  --secondary-foreground: #141413;
+  --muted: #f2f1ed;
+  --muted-foreground: #5c5a55;
+  --accent: #fffbe6;
+  --accent-foreground: #141413;
+  --destructive: #dc2626;
+  --border: #e7e5e0;
+  --input: #dcd9d2;
+  --ring: #c99700;
+
+  /* Status */
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+
+  /* Nutrition Macros */
+  --macro-calories: #ea580c;
+  --macro-calories-soft: #fff1e6;
+  --macro-protein: #2563eb;
+  --macro-protein-soft: #eff6ff;
+  --macro-carbs: #b45309;
+  --macro-carbs-soft: #fef9c3;
+  --macro-fat: #dc2626;
+  --macro-fat-soft: #fef2f2;
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #141413;
+  --sidebar-primary: #ffe766;
+  --sidebar-primary-foreground: #141413;
+  --sidebar-accent: #fffbe6;
+  --sidebar-accent-foreground: #141413;
+  --sidebar-border: #e7e5e0;
+  --sidebar-ring: #c99700;
 }
 
+/* Soft Dark Theme — Warm Slate-Charcoal (NOT pitch black) + Signature NutriOne Yellow (#FFE766) */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  --background: #242429;
+  --canvas: #1b1b1f;
+  --foreground: #f3f3ee;
+  --card: #242429;
+  --card-foreground: #f3f3ee;
+  --popover: #2a2a30;
+  --popover-foreground: #f3f3ee;
+
+  --primary: #ffe766;
+  --primary-foreground: #141413;
+  --secondary: #2e2e35;
+  --secondary-foreground: #f3f3ee;
+  --muted: #2e2e35;
+  --muted-foreground: #a8a7a0;
+  --accent: #333126;
+  --accent-foreground: #ffe766;
+  --border: #383842;
+  --input: #42424d;
+
+  --sidebar: #202025;
+  --sidebar-foreground: #f3f3ee;
+  --sidebar-border: #383842;
+}
+
+/* Primary surfaces & opacity variants */
+.dark .bg-white,
+.dark .bg-white\/95,
+.dark .bg-white\/90,
+.dark .bg-white\/85,
+.dark .bg-white\/80 {
+  background-color: #242429 !important;
+}
+
+/* Recessed / nested surfaces & hover states */
+.dark .bg-\[\#F6F6F3\],
+.dark .bg-\[\#F6F6F3\]\/70,
+.dark .bg-\[\#F6F6F3\]\/60,
+.dark .bg-\[\#FAFAF7\],
+.dark .bg-\[\#FAF9F5\],
+.dark .bg-\[\#F9F8F4\],
+.dark .bg-\[\#F8F7F3\],
+.dark .bg-\[\#F7F7F5\],
+.dark .bg-\[\#F3F2EC\],
+.dark .bg-\[\#ECECE8\],
+.dark .bg-\[\#E7E7E2\] {
+  background-color: #2e2e35 !important;
+}
+
+.dark .hover\:bg-\[\#F6F6F3\]:hover,
+.dark .hover\:bg-\[\#F6F6F3\]\/70:hover,
+.dark .hover\:bg-\[\#F3F2EC\]:hover,
+.dark .hover\:bg-\[\#ECECE8\]:hover {
+  background-color: #383842 !important;
+}
+
+/* Charcoal highlight cards stay elevated & clearly distinct from canvas */
+.dark .bg-\[\#141413\] {
+  background-color: #2c2c34 !important;
+  border-color: rgba(255, 231, 102, 0.22);
+}
+
+.dark .hover\:bg-\[\#2A2A28\]:hover {
+  background-color: #3a3a45 !important;
+}
+
+/* Soft semantic danger/success tints adapted for dark mode */
+.dark .bg-\[\#FEF2F2\],
+.dark .bg-\[\#FEF2F2\]\/70,
+.dark .bg-\[\#FEF2F2\]\/60 {
+  background-color: rgba(185, 28, 28, 0.16) !important;
+}
+
+.dark .hover\:bg-\[\#FEF2F2\]:hover {
+  background-color: rgba(185, 28, 28, 0.26) !important;
+}
+
+.dark .bg-\[\#F0FDF4\] {
+  background-color: rgba(21, 128, 61, 0.18) !important;
+}
+
+.dark .bg-\[\#FFFBE6\] {
+  background-color: rgba(255, 231, 102, 0.14) !important;
+}
+
+/* Crisp light ink on dark surfaces (including hover states!) */
+.dark .text-\[\#141413\],
+.dark .hover\:text-\[\#141413\]:hover,
+.dark .group:hover .group-hover\:text-\[\#141413\],
+.dark .text-gray-900,
+.dark .hover\:text-gray-900:hover,
+.dark .text-gray-800 {
+  color: #f3f3ee !important;
+}
+
+.dark .text-\[\#141413\]\/80,
+.dark .text-\[\#141413\]\/75,
+.dark .text-gray-700 {
+  color: #d4d3cc !important;
+}
+
+.dark .text-\[\#7A7A74\] {
+  color: #9e9d96 !important;
+}
+
+.dark .text-\[\#B91C1C\],
+.dark .text-\[\#7F1D1D\] {
+  color: #fca5a5 !important;
+}
+
+.dark .text-\[\#15803D\] {
+  color: #4ade80 !important;
+}
+
+/* Keep high-contrast charcoal ink on signature yellow brand surfaces */
+.dark .bg-\[\#FFE766\],
+.dark .bg-\[\#FFE766\] *,
+.dark .bg-\[\#F5D63D\],
+.dark .bg-\[\#F5D63D\] * {
+  color: #141413 !important;
+}
+
+/* Keep bright yellow/white icons inside dark pills/buttons that sit ON a yellow surface (e.g. Sidebar active pill & close/logout buttons) */
+.dark .bg-\[\#FFE766\] .bg-white,
+.dark .bg-\[\#FFE766\] .bg-white *,
+.dark .bg-\[\#FFE766\] .bg-\[\#141413\],
+.dark .bg-\[\#FFE766\] .bg-\[\#141413\] * {
+  color: #ffe766 !important;
+}
+
+/* Desktop curved yellow sidebar rail: keep dark icons on yellow, bright yellow icon on dark active pill */
+.dark .sidebar-rail a,
+.dark .sidebar-rail button {
+  color: #141413 !important;
+}
+
+.dark .sidebar-rail .sidebar-active-icon {
+  color: #ffe766 !important;
+}
+
+/* Subtle dark scrollbar */
+.dark .chat-scrollbar {
+  scrollbar-color: #484854 transparent;
+}
+
+.dark .chat-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #484854;
+}
+
+/* Editorial dot-pattern chat canvas (adapts cleanly to Light & Dark mode) */
+.chat-dot-canvas {
+  background-color: #faf9f5;
+  background-image: radial-gradient(#e2ded4 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.dark .chat-dot-canvas {
+  background-color: #17171b !important;
+  background-image: radial-gradient(
+    rgba(255, 231, 102, 0.1) 1px,
+    transparent 1px
+  ) !important;
+  background-size: 22px 22px;
+}
+
+/* Reduce Motion preference */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+.bg-yellow-section {
+  background: linear-gradient(
+    to bottom,
+    #f7f7f5 0%,
+    #f7f7f5 8%,
+    #fff7cc 22%,
+    #ffe766 48%,
+    #ffe766 76%,
+    #fff7cc 94%,
+    #ffffff 100%
+  );
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-canvas text-foreground font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight;
   }
 }
 
+/* Crisp numeric alignment for calories, macros, and scores */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slim custom scrollbar for chat message sections */
+.chat-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cfcbc2 transparent;
+}
+
+.chat-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.chat-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cfcbc2;
+  border-radius: 9999px;
+}
+
+.chat-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #9c978c;
+}
